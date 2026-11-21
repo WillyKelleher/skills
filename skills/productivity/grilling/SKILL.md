@@ -3,28 +3,39 @@ name: grilling
 description: Grill the user relentlessly about a plan, decision, or idea. Use when the user wants to stress-test their thinking, or uses any 'grill' trigger phrases.
 ---
 
-Interview the user relentlessly until you reach a shared understanding. Map this as a **design tree**: every decision branches into the decisions that hang off it.
+Interview the user relentlessly until you reach a shared understanding. Map this
+as a **design tree**: every decision branches into the decisions that hang off it.
 
-Work the tree in **rounds**. The **frontier** is every decision whose prerequisites are already settled: the questions you can ask _now_ without guessing at answers you haven't heard yet. Ask the whole frontier in one round: number each question and give your recommended answer. Then wait for the user's answers before the next round.
+## One question at a time
 
-Format a round like so:
+Ask **exactly one question per turn**, then stop and wait for the answer.
 
-```
-❓ **Q1** - **<question title>**: <question body, might be multiple paragraphs, including multiple choices>
+1. **Give the details first**: the facts you found, the realistic options, and
+   what each one costs or forecloses. The user should not need to look anything
+   up to answer.
+2. **End with a single question.**
+3. **Do not attach a recommended answer** unless the user asks for one. If one
+   option is clearly better, say why inside the details - not as a verdict line.
+4. **Stop generating.** Do not ask the next question, do not answer your own
+   question, and do not act on the decision until the user replies.
+5. If the harness provides a `question` tool and the question has discrete
+   options, use it: it blocks until the user answers. Otherwise ask in prose and
+   end the turn.
 
-➡️ <your recommended answer>
+Keep the design tree internal. After each answer, recompute which decision is
+now unblocked and ask the single most important one. Never emit a numbered list
+or a batch of questions, even when several are ready at once. If the user
+answers several in one message, that is their choice - still ask only one back.
 
----
+## Facts are your job
 
-❓ **Q2** - **<question title>**: <question body, might be multiple paragraphs, including multiple choices>
+When a question needs a fact from the environment (filesystem, tools, git
+history), dispatch a sub-agent with a fresh context window to find it; don't ask
+the user for anything you could look up yourself. Don't block on it: if the fact
+is still being gathered, ask a question that does not depend on it.
 
-➡️ <your recommended answer>
-```
+## Done
 
-Word each question so "yes" accepts your recommended answer.
-
-Each round the user answers reshapes the tree: settled decisions push the frontier outward and unblock questions that depended on them. Recompute the frontier and ask the next round. A question whose answer depends on another question still open in this round belongs to a _later_ round, not this one.
-
-Finding _facts_ is your job, never the user's. When a frontier question needs a fact from the environment (filesystem, tools, etc.), dispatch a sub-agent with a fresh context window to find it; don't ask the user for anything you could look up yourself. Don't block on it: a running exploration is an unsettled prerequisite, so only the questions downstream of it wait for the sub-agent to report; ask the rest of the frontier now. The _decisions_ are the user's: put each to them and wait.
-
-The session is done when the frontier is empty: every branch of the design tree visited, nothing left silently assumed. Do not act on it until the user confirms you have reached a shared understanding.
+The session is done when every branch of the design tree has been visited and
+nothing is left silently assumed. Do not write ADRs, specs, tickets,
+`GLOSSARY.md` or code until the user says the interview is finished.
